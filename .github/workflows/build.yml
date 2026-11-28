@@ -1,0 +1,38 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extrair pacote inicial
+        run: |
+          if [ -f FoxAndroid.zip ]; then
+            unzip -o FoxAndroid.zip
+            rm FoxAndroid.zip
+            git config user.name fox-bot
+            git config user.email fox-bot@users.noreply.github.com
+            git add -A
+            git commit -m "Projeto FoxAndroid, fase 2"
+            git push
+          fi
+      - name: Baixar three.js
+        run: |
+          mkdir -p app/src/main/assets/www
+          curl -fL -o app/src/main/assets/www/three.min.js https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+      - run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FoxIA-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
